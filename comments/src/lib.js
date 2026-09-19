@@ -114,12 +114,35 @@ export async function hashIp(secret, ip, nowSeconds) {
 
 // ---------- the moderation email ----------
 
+// Built from the domain so that no literal email address lives in the repo.
+export function senderAddress(siteDomain) {
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(siteDomain ?? '')) throw new Error('SITE_DOMAIN must be a bare domain');
+  return `guestbook@${siteDomain}`;
+}
+
 function b64utf8(text) {
   return btoa(String.fromCharCode(...enc.encode(text)));
 }
 
 // No user-supplied text goes in the headers, and the body is base64-encoded, so
 // a name or message can never add headers or break out of the body.
+function mimeMessage({ from, to, subject, body, messageId, now }) {
+  const wrapped = b64utf8(body).replace(/.{1,76}/g, '$&\r\n').trimEnd();
+  return [
+    `From: "Naomi's guestbook" <${from}>`,
+    `To: <${to}>`,
+    `Subject: ${subject}`,
+    `Message-ID: <${messageId}>`,
+    `Date: ${now.toUTCString().replace('GMT', '+0000')}`,
+    `MIME-Version: 1.0`,
+    `Content-Type: text/plain; charset=UTF-8`,
+    `Content-Transfer-Encoding: base64`,
+    ``,
+    wrapped,
+    ``,
+  ].join('\r\n');
+}
+
 export function buildEmail({ from, to, comment, reviewUrl, messageIdDomain, now = new Date() }) {
   const flags = personalInfoFlags(`${comment.name}\n${comment.message}`);
   const body = [
@@ -135,21 +158,40 @@ export function buildEmail({ from, to, comment, reviewUrl, messageIdDomain, now 
     ``,
     `Opening the link changes nothing. You choose on the page.`,
   ].join('\n');
+  return mimeMessage({
+    from, to, body, now,
+    subject: 'Guestbook: a new comment is waiting for you',
+    messageId: `${comment.id}@${messageIdDomain}`,
+  });
+}
 
-  const wrapped = b64utf8(body).replace(/.{1,76}/g, '$&\r\n').trimEnd();
-  return [
-    `From: "Naomi's guestbook" <${from}>`,
-    `To: <${to}>`,
-    `Subject: Guestbook: a new comment is waiting for you`,
-    `Message-ID: <${comment.id}@${messageIdDomain}>`,
-    `Date: ${now.toUTCString().replace('GMT', '+0000')}`,
-    `MIME-Version: 1.0`,
-    `Content-Type: text/plain; charset=UTF-8`,
-    `Content-Transfer-Encoding: base64`,
+// The daily safety net: everything still pending, in case a "new comment"
+// email failed or was missed. items: [{ comment, reviewUrl }], oldest first.
+export function buildDigestEmail({ from, to, items, total, messageIdDomain, now = new Date() }) {
+  const body = [
+    `${total} guestbook ${total === 1 ? 'comment is' : 'comments are'} still waiting for your review. None of them are visible on the site.`,
     ``,
-    wrapped,
-    ``,
-  ].join('\r\n');
+    ...items.flatMap(({ comment, reviewUrl }) => {
+      const flags = personalInfoFlags(`${comment.name}\n${comment.message}`);
+      return [
+        `----`,
+        `From: ${comment.name}`,
+        ...(flags.length ? [`Heads up: ${flags.join('; ')}.`] : []),
+        ``,
+        comment.message,
+        ``,
+        `Review: ${reviewUrl}`,
+        ``,
+      ];
+    }),
+    ...(total > items.length ? [`...and ${total - items.length} more. They will be in tomorrow's email.`, ``] : []),
+    `Opening a link changes nothing. You choose on the page.`,
+  ].join('\n');
+  return mimeMessage({
+    from, to, body, now,
+    subject: 'Guestbook: comments are still waiting for you',
+    messageId: `digest-${Math.floor(now.getTime() / 1000)}@${messageIdDomain}`,
+  });
 }
 
 export function escapeHtml(text) {

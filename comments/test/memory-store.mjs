@@ -17,6 +17,11 @@ export function memoryStore() {
         .sort((a, b) => b.created_at - a.created_at)
         .map((r) => ({ ...r }));
     },
+    async listPending(limit) {
+      return [...rows.values()].filter((r) => r.status === 'pending')
+        .sort((a, b) => a.created_at - b.created_at).slice(0, limit).map((r) => ({ ...r }));
+    },
+    async countPending() { return [...rows.values()].filter((r) => r.status === 'pending').length; },
     async countSince(since, ipHash = null) {
       return [...rows.values()].filter((r) => r.created_at >= since && (!ipHash || r.ip_hash === ipHash)).length;
     },

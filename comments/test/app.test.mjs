@@ -18,7 +18,7 @@ function setup({ turnstileOk = true, emailFails = false } = {}) {
     config: {
       modSecret: 'test-secret-test-secret-test-secret-1234',
       modEmail: 'mod@example.com',
-      fromEmail: 'guestbook@naomiyohomie.com',
+      fromEmail: 'guestbook@example.com',
       publicUrl: BASE,
       allowedOrigins: [ORIGIN],
     },

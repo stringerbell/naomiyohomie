@@ -8,7 +8,7 @@
 //   POST /moderate                  approve / reject / save Naomi's reply
 
 import {
-  PAGES, buildEmail, hashIp, moderationUrl, validateComment, validateReply, verifyLink,
+  PAGES, buildDigestEmail, buildEmail, hashIp, moderationUrl, validateComment, validateReply, verifyLink,
 } from './lib.js';
 import { renderReviewPage, renderMessagePage } from './pages.js';
 
@@ -16,6 +16,7 @@ export const PER_IP_PER_HOUR = 3;
 // Caps how many emails a flood can put in the moderator's inbox.
 export const GLOBAL_PER_HOUR = 30;
 const MAX_BODY_BYTES = 8 * 1024;
+export const DIGEST_MAX = 20;
 
 export function createApp({ store, sendEmail, verifyTurnstile, config, now = () => Date.now() }) {
   const allowedOrigins = new Set(config.allowedOrigins);
@@ -154,5 +155,25 @@ export function createApp({ store, sendEmail, verifyTurnstile, config, now = () 
       console.error('unhandled', err?.stack ?? err);
       return json(request, 500, { error: 'Something went wrong on our side. Try again in a minute.' });
     }
+  };
+}
+
+// Runs once a day (cron). If anything is still pending, sends one email listing
+// it all with review links, so a failed or missed "new comment" email is never
+// the end of the story. Sends nothing when the queue is empty.
+export function createDigest({ store, sendEmail, config, now = () => Date.now() }) {
+  return async function sendPendingDigest() {
+    const total = await store.countPending();
+    if (total === 0) return { sent: false, total };
+    const at = Math.floor(now() / 1000);
+    const items = [];
+    for (const comment of await store.listPending(DIGEST_MAX)) {
+      items.push({ comment, reviewUrl: await moderationUrl(config.modSecret, config.publicUrl, comment.id, at) });
+    }
+    await sendEmail(buildDigestEmail({
+      from: config.fromEmail, to: config.modEmail, items, total,
+      messageIdDomain: new URL(config.publicUrl).hostname, now: new Date(now()),
+    }));
+    return { sent: true, total };
   };
 }

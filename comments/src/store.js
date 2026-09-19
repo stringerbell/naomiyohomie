@@ -25,6 +25,18 @@ export function d1Store(db) {
       return results;
     },
 
+    // Oldest first, for the daily "still waiting" email.
+    async listPending(limit) {
+      const { results } = await db.prepare(
+        `SELECT id, name, message, created_at FROM comments WHERE status = 'pending' ORDER BY created_at LIMIT ?`,
+      ).bind(limit).all();
+      return results;
+    },
+
+    async countPending() {
+      return (await db.prepare(`SELECT COUNT(*) AS n FROM comments WHERE status = 'pending'`).first()).n;
+    },
+
     async countSince(since, ipHash = null) {
       const row = ipHash
         ? await db.prepare('SELECT COUNT(*) AS n FROM comments WHERE created_at >= ? AND ip_hash = ?').bind(since, ipHash).first()

@@ -24,8 +24,8 @@ test('containsLink leaves normal kid writing alone', () => {
 
 test('clean strips control and invisible direction characters, and tidies spaces', () => {
   assert.equal(clean('  hi \t there\u0000\u0007 '), 'hi there');
-  assert.equal(clean('a‮b​c'), 'a b c');
-  assert.equal(clean('Sam\r\nBcc: x@y.z'), 'Sam Bcc: x@y.z', 'single-line fields lose their newlines');
+  assert.equal(clean('a\u202Eb\u200Bc'), 'a b c');
+  assert.equal(clean('Sam\r\nBcc: x@example.com'), 'Sam Bcc: x@example.com', 'single-line fields lose their newlines');
 });
 
 test('clean keeps message line breaks but caps blank lines', () => {
@@ -44,7 +44,7 @@ test('validateComment ignores fields it does not know about', () => {
 
 test('validateComment rejects unknown pages, empties, and whitespace-only text', () => {
   assert.equal(validateComment(ok({ page: 'admin' })).field, 'page');
-  assert.equal(validateComment(ok({ name: ' ​ ' })).field, 'name');
+  assert.equal(validateComment(ok({ name: ' \u200B ' })).field, 'name');
   assert.equal(validateComment(ok({ message: '\n\n ' })).field, 'message');
   assert.equal(validateComment(undefined).ok, false);
   assert.equal(validateComment({ page: 'guestbook', name: {}, message: [] }).ok, false);
@@ -153,4 +153,12 @@ test('buildEmail flags personal details for the moderator', () => {
     comment: { id: '1', name: 'Sam', message: 'add me on snapchat' }, reviewUrl: 'https://c.example/m',
   });
   assert.match(decodeBody(raw), /Heads up: mentions a social or chat app/);
+});
+
+test('senderAddress builds the From address from the domain and rejects anything odd', async () => {
+  const { senderAddress } = await import('../src/lib.js');
+  assert.equal(senderAddress('example.com'), 'guestbook@example.com');
+  for (const bad of [undefined, '', 'localhost', 'a@example.com', 'example.com\r\nBcc: x', 'https://example.com']) {
+    assert.throws(() => senderAddress(bad), /SITE_DOMAIN/, String(bad));
+  }
 });

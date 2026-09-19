@@ -91,13 +91,20 @@ make deploy-comments      # tests, database migrations, then publish the Worker
 make comments-pending     # list messages still waiting, in case an email went missing
 ```
 
+If a review email fails or gets missed, the message is not lost: once a day (16:00 UTC) the
+Worker emails a list of everything still pending, each with its review link. It sends
+nothing when the queue is empty.
+
 Locally, the landing page talks to `localhost:8787` with Turnstile's public test key, and
 review emails are written to a file that `wrangler dev` prints the path of.
 
 ### One-time guestbook setup
 
 1. Cloudflare dashboard -> naomiyohomie.com -> **Email** -> Email Routing: enable it, and add
-   the moderator address as a verified destination address (click the link it emails you).
+   the moderator's real inbox under **Destination addresses** (click the link it emails you).
+   `MOD_EMAIL` must be exactly that verified inbox. A custom address on this domain that
+   forwards to the inbox does not work: the Worker fails with "destination address is not a
+   verified address". No real email address belongs in this repo; `MOD_EMAIL` is a secret.
 2. Cloudflare dashboard -> **Turnstile** -> Add widget for `naomiyohomie.com` (Managed mode).
    Keep the site key and the secret key.
 3. `make comments-db-create`, and paste the printed `database_id` into `comments/wrangler.toml`.

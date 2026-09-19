@@ -6,10 +6,15 @@ workers_dev = false
 # The site itself stays on GitHub Pages; only this subdomain is a Worker.
 routes = [{ pattern = "comments.naomiyohomie.com", custom_domain = true }]
 
+# Once a day (16:00 UTC): email a list of anything still waiting for review.
+[triggers]
+crons = ["0 16 * * *"]
+
 [vars]
 PUBLIC_URL = "https://comments.naomiyohomie.com"
 ALLOWED_ORIGINS = "https://naomiyohomie.com,https://www.naomiyohomie.com"
-FROM_EMAIL = "guestbook@naomiyohomie.com"
+# Review emails are sent from guestbook@<SITE_DOMAIN>.
+SITE_DOMAIN = "naomiyohomie.com"
 
 # Secrets (set with `make comments-secrets`, never committed):
 #   MOD_SECRET        signs the moderation links

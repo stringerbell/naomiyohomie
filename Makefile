@@ -79,7 +79,7 @@ comments-db-migrate:
 comments-secrets:
 	@printf '\n=== 1 of 3: MOD_SECRET ===\nA long random string. Make one with: openssl rand -base64 48\n\n'
 	@$(WRANGLER) secret put MOD_SECRET
-	@printf '\n=== 2 of 3: MOD_EMAIL ===\nThe email address that gets the review emails (not a password).\n\n'
+	@printf '\n=== 2 of 3: MOD_EMAIL ===\nThe inbox for review emails. Must be a VERIFIED DESTINATION address in Cloudflare\nEmail Routing (e.g. your gmail), not a custom address on this domain that forwards to it.\n\n'
 	@$(WRANGLER) secret put MOD_EMAIL
 	@printf '\n=== 3 of 3: TURNSTILE_SECRET ===\nThe SECRET key of the Turnstile widget (not the site key).\n\n'
 	@$(WRANGLER) secret put TURNSTILE_SECRET
