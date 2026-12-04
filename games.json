@@ -1,5 +1,14 @@
 [
   {
+    "slug": "twizzler-rizzler",
+    "repo": "stringerbell/twizzler-rizzler",
+    "local": "rizzler-twizzler",
+    "title": "Twizzler Rizzler",
+    "blurb": "You are a twizzler with rizz. Play five games, earn rizzler coins, and spend them in the shop on hats, shades and power-ups.",
+    "kind": "Five games in one",
+    "colors": { "bg": "#E8172F", "ink": "#FFF3DC", "accent": "#FFC93C" }
+  },
+  {
     "slug": "zoo-problems",
     "repo": "stringerbell/zoo-problems",
     "title": "Zoo Problems",

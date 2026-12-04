@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  POSTERS_MARKER, changedGames, escapeHtml, renderLanding, renderPoster, shouldCopyStatic, validateGames,
+  POSTERS_MARKER, changedGames, escapeHtml, localFolder, renderLanding, renderPoster, shouldCopyStatic, validateGames,
 } from '../../scripts/lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -59,6 +59,18 @@ test('validateGames needs build and out together', () => {
   assert.throws(() => validateGames([game({ build: 'npm run build' })]), /build and out/);
   assert.throws(() => validateGames([game({ out: 'dist' })]), /build and out/);
   assert.doesNotThrow(() => validateGames([game({ build: 'npm run build', out: 'dist' })]));
+});
+
+test('localFolder is the slug unless the game names a different folder', () => {
+  assert.equal(localFolder(game()), 'zoo-problems');
+  assert.equal(localFolder(game({ slug: 'twizzler-rizzler', local: 'rizzler-twizzler' })), 'rizzler-twizzler');
+});
+
+test('validateGames only accepts a plain folder name for local, since it is joined onto a path', () => {
+  assert.doesNotThrow(() => validateGames([game({ local: 'rizzler-twizzler' })]));
+  for (const local of ['', '..', '.', '../elsewhere', 'a/b', '/tmp/x', 'a b', '.hidden', 42]) {
+    assert.throws(() => validateGames([game({ local })]), /local/, `accepted ${JSON.stringify(local)}`);
+  }
 });
 
 test('validateGames needs text and colours for the poster', () => {

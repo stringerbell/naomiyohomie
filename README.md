@@ -6,6 +6,7 @@ gathers each game from its own repo into one site:
 | URL | Comes from |
 |---|---|
 | `/` | `landing/` in this repo |
+| `/twizzler-rizzler/` | [stringerbell/twizzler-rizzler](https://github.com/stringerbell/twizzler-rizzler) |
 | `/zoo-problems/` | [stringerbell/zoo-problems](https://github.com/stringerbell/zoo-problems) |
 | `/limited-gravity/` | [stringerbell/limited-gravity](https://github.com/stringerbell/limited-gravity) |
 | `/koala-nightmares/` | [stringerbell/koala-nightmares](https://github.com/stringerbell/koala-nightmares) |
@@ -30,7 +31,10 @@ clones of each game's default branch.
 
 ## Adding a game
 
-1. Add an entry to `games.json`. The `slug` is the URL path.
+1. Add an entry to `games.json`. The `slug` is the URL path, and the order in the file is
+   the order on the page.
+   - If your checkout next to this repo is not named after the slug, set `local` to its
+     folder name (e.g. `"local": "rizzler-twizzler"`). CI ignores it.
    - Static game (no build step): leave out `build` and `out`. The whole repo is published
      except dotfiles, `*.md`, tests, `package.json`, `Makefile`, `node_modules`.
    - Built game: set `build` (the command) and `out` (the folder it produces).

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <rect width="600" height="360" fill="#FFF3DC"/>
+  <!-- candy-stripe wallpaper -->
+  <g stroke="#E8172F" stroke-opacity="0.1" stroke-width="30">
+    <path d="M-60 360 L300 0"/><path d="M60 360 L420 0"/><path d="M180 360 L540 0"/>
+    <path d="M300 360 L660 0"/><path d="M420 360 L780 0"/><path d="M-180 360 L180 0"/>
+  </g>
+  <!-- shop counter -->
+  <rect y="306" width="600" height="54" fill="#E8172F"/>
+  <rect y="300" width="600" height="10" fill="#1C0A10"/>
+  <!-- rizzler coins -->
+  <g stroke="#1C0A10" stroke-width="5">
+    <g fill="#FFC93C">
+      <circle cx="96" cy="92" r="30"/><circle cx="170" cy="196" r="22"/>
+      <circle cx="500" cy="78" r="24"/><circle cx="462" cy="214" r="32"/>
+    </g>
+  </g>
+  <g fill="#1C0A10" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <text x="96" y="106" font-size="38">R</text><text x="170" y="206" font-size="28">R</text>
+    <text x="500" y="89" font-size="30">R</text><text x="462" y="229" font-size="42">R</text>
+  </g>
+  <!-- sparkles -->
+  <g fill="#FF5C8A">
+    <path d="M226 60 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 l16 -6 z"/>
+    <path d="M410 140 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5 z"/>
+    <path d="M70 232 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5 z"/>
+  </g>
+  <!-- the twizzler -->
+  <g stroke="#1C0A10" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- arms: one on the hip, one finger-gunning -->
+    <path d="M262 190 q-44 6 -40 44 q4 22 36 14" fill="none"/>
+    <path d="M338 176 q40 -6 62 -40" fill="none"/>
+    <!-- legs -->
+    <path d="M284 290 l-6 14 M316 290 l6 14" fill="none"/>
+    <rect x="258" y="54" width="84" height="240" rx="42" fill="#E8172F"/>
+  </g>
+  <!-- twisted rope stripes -->
+  <g fill="none" stroke="#A90B20" stroke-width="9" stroke-linecap="round">
+    <path d="M264 196 q38 -4 72 -30"/><path d="M264 232 q38 -4 72 -30"/>
+    <path d="M266 266 q36 -4 70 -28"/><path d="M290 288 q24 -4 44 -20"/>
+  </g>
+  <!-- backwards cap -->
+  <g stroke="#1C0A10" stroke-width="6" stroke-linejoin="round">
+    <path d="M254 92 q-40 -4 -52 14 q26 8 54 2 z" fill="#2F6BFF"/>
+    <path d="M256 96 q0 -48 44 -48 q44 0 44 48 z" fill="#2F6BFF"/>
+  </g>
+  <!-- cool shades -->
+  <g stroke="#1C0A10" stroke-width="6" stroke-linejoin="round">
+    <path d="M258 116 h84" fill="none"/>
+    <rect x="264" y="112" width="32" height="24" rx="8" fill="#1C0A10"/>
+    <rect x="304" y="112" width="32" height="24" rx="8" fill="#1C0A10"/>
+  </g>
+  <path d="M272 119 l10 0 M312 119 l10 0" stroke="#FFF3DC" stroke-width="4" stroke-linecap="round"/>
+  <!-- smirk -->
+  <path d="M284 156 q20 12 36 -6" fill="none" stroke="#1C0A10" stroke-width="6" stroke-linecap="round"/>
+</svg>

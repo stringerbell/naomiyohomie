@@ -3,7 +3,7 @@
 //   dist/<slug>/     <- each game, built from its own repo
 //
 // Where a game's source comes from:
-//   - default: the sibling checkout ../<slug> if it exists (so you can preview
+//   - default: the sibling checkout ../<slug> (or ../<local>) if it exists (so you can preview
 //     local, uncommitted work), otherwise a fresh clone from GitHub
 //   - GAMES_SOURCE=remote: always a fresh clone (what CI uses)
 //
@@ -13,7 +13,7 @@ import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderLanding, shouldCopyStatic, validateGames } from './lib.mjs';
+import { localFolder, renderLanding, shouldCopyStatic, validateGames } from './lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -25,7 +25,7 @@ const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: 'inherit' });
 const capture = (cmd, cwd) => execSync(cmd, { cwd, encoding: 'utf8' }).trim();
 
 function sourceFor(game) {
-  const sibling = resolve(root, '..', game.slug);
+  const sibling = resolve(root, '..', localFolder(game));
   if (!forceRemote && existsSync(join(sibling, '.git'))) {
     console.log(`  using local checkout ${sibling}`);
     return sibling;

@@ -4,6 +4,8 @@
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
+// A single folder name, never a path: it is joined onto the parent directory.
+const FOLDER = /^[\w-][\w.-]*$/;
 
 // Slugs that would collide with the landing page's own files.
 const RESERVED = new Set(['art', 'index.html', '404.html', 'style.css', 'guestbook.js', 'versions.json']);
@@ -27,6 +29,9 @@ export function validateGames(games) {
     if (seen.has(g.slug)) throw new Error(`${where}: duplicate slug`);
     seen.add(g.slug);
     if (!REPO.test(g.repo ?? '')) throw new Error(`${where}: repo must look like owner/name`);
+    if (g.local !== undefined && (typeof g.local !== 'string' || !FOLDER.test(g.local))) {
+      throw new Error(`${where}: local must be a plain folder name (the checkout next to this repo)`);
+    }
     for (const key of ['title', 'blurb', 'kind']) {
       if (typeof g[key] !== 'string' || !g[key].trim()) throw new Error(`${where}: missing ${key}`);
     }
@@ -38,6 +43,12 @@ export function validateGames(games) {
     }
   }
   return games;
+}
+
+// Name of the folder next to this repo that holds a game's local checkout.
+// It is the slug unless the game says its folder is called something else.
+export function localFolder(game) {
+  return game.local ?? game.slug;
 }
 
 // Should this top-level entry of a static game repo be published?
